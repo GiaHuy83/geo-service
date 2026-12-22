@@ -1,0 +1,8 @@
+bin/
+*.exe
+*.out
+.env
+.env.local
+osrm-data/
+.vscode/
+.idea/

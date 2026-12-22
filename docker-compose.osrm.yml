@@ -1,0 +1,52 @@
+# ============================================================================
+# Self-Hosted OSRM Backend (Example: Vietnam regional map from Geofabrik)
+# ============================================================================
+# Step 1 — Download Vietnam OSM extract (~200MB):
+#   mkdir -p ./osrm-data
+#   curl -L https://download.geofabrik.de/asia/vietnam-latest.osm.pbf -o ./osrm-data/vietnam-latest.osm.pbf
+#
+# Step 2 — Preprocess map (one-time, MLD algorithm):
+#   docker run --rm -t -v "${PWD}/osrm-data:/data" ghcr.io/project-osrm/osrm-backend osrm-extract -p /opt/car.lua /data/vietnam-latest.osm.pbf
+#   docker run --rm -t -v "${PWD}/osrm-data:/data" ghcr.io/project-osrm/osrm-backend osrm-partition /data/vietnam-latest.osrm
+#   docker run --rm -t -v "${PWD}/osrm-data:/data" ghcr.io/project-osrm/osrm-backend osrm-customize /data/vietnam-latest.osrm
+#
+# Step 3 — Start OSRM server + Geo Service:
+#   docker compose -f docker-compose.osrm.yml up -d
+# ============================================================================
+
+services:
+  osrm-backend:
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
+    container_name: platform-osrm
+    restart: unless-stopped
+    command: osrm-routed --algorithm mld --max-table-size 100 /data/vietnam-latest.osrm
+    volumes:
+      - ./osrm-data:/data:ro
+    ports:
+      - "5000:5000"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  geo-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: platform-geo
+    restart: unless-stopped
+    depends_on:
+      - osrm-backend
+    ports:
+      - "8084:8084"
+    environment:
+      PORT: "8084"
+      OSRM_BASE_URL: http://osrm-backend:5000
+      OSRM_TIMEOUT_MS: "3000"
+      API_KEYS: ${API_KEYS:-geo-dev-key-change-me}
+      REDIS_KEY_PREFIX: geo:
+      UPSTASH_REDIS_URL: ${UPSTASH_REDIS_URL:-}
+    deploy:
+      resources:
+        limits:
+          memory: 192M

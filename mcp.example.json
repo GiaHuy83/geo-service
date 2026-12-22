@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "geo-service": {
+      "url": "http://localhost:8084/mcp",
+      "headers": {
+        "X-API-Key": "geo-dev-key-change-me"
+      }
+    }
+  }
+}

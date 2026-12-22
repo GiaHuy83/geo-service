@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: geo-service
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8084"
+      - key: LOG_FORMAT
+        value: json
+      - key: OSRM_BASE_URL
+        value: https://router.project-osrm.org
+      - key: OSRM_TIMEOUT_MS
+        value: "3000"
+      - key: REDIS_KEY_PREFIX
+        value: geo:
+      - key: API_KEYS
+        generateValue: true

@@ -1,0 +1,6 @@
+.git
+.env
+.env.local
+osrm-data/
+bin/
+*.exe
